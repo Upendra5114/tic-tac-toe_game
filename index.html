@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-tac-toe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+
+        body {
+            background-color: #1A237E;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            min-height: 100vh;
+            color: #FFFFFF;
+        }
+
+        h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+            color: #FFD54F;
+        }
+
+        .winner {
+            margin-top: 10px;
+            font-size: 2.5rem;
+            color: #E8EAF6;
+            font-weight: bold;
+            height: 40px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        .game {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            width: 350px;
+            height: 350px;
+            gap: 12px;
+            background: #283593;
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .box {
+            background-color: #E8EAF6;
+            border-radius: 15px;
+            border: none;
+            color: #780000;
+            font-size: 4rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .box:hover:not(:disabled) {
+            background-color: #C5CAE9;
+            transform: scale(1.08);
+        }
+        
+        .box.winning-box {
+            background-color: #4CAF50;
+            color: white;
+            animation: pulse 1s infinite alternate;
+        }
+
+        .box:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .controls {
+            display: flex;
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        #reset-btn, #audio-btn {
+            background-color: #FFD54F;
+            color: #1A237E;
+            padding: 14px 28px;
+            font-size: 1.3rem;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+        }
+
+        #reset-btn:hover, #audio-btn:hover {
+            background-color: #FFECB3;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes pulse {
+            from {
+                transform: scale(1);
+            }
+            to {
+                transform: scale(1.1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Tic-Tac-Toe</h1>
+        <p class="winner">Start!</p>
+        <div class="game">
+            <div class="container">
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+            </div>
+        </div>
+        <div class="controls">
+            <button id="reset-btn" onclick="reset()">Reset Game</button>
+            <button id="audio-btn" onclick="toggleAudio()">🔊</button>
+        </div>
+    </main>
+
+    <script>
+        let boxes = document.querySelectorAll(".box");
+        let winner = document.querySelector(".winner");
+        let audioBtn = document.querySelector("#audio-btn");
+
+        var turnO = true;
+        winner.innerHTML = "Player O's turn!";
+        var win = 0;
+        var start = 1;
+
+        let clickAudio = new Audio("bclick.wav");
+        let isAudioOn = true;
+
+        function toggleAudio() {
+            isAudioOn = !isAudioOn;
+            audioBtn.innerHTML = isAudioOn ? "🔊" : "🔇";
+        }
+
+        const winpatterns = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6]
+        ];
+
+        boxes.forEach((box) => {
+            box.addEventListener("click", () => {
+                if (isAudioOn) {
+                    clickAudio.play();
+                    clickAudio.currentTime = 0;
+                }
+                
+                if (turnO) {
+                    winner.innerHTML = "Player X's turn!";
+                    box.innerHTML = "O";
+                    box.style.color = "#FFD54F";
+                    turnO = false;
+                } else {
+                    winner.innerHTML = "Player O's turn!";
+                    box.innerHTML = "X";
+                    box.style.color = "#EF5350";
+                    turnO = true;
+                }
+                
+                start++;
+                box.disabled = true;
+
+                checkWinner();
+            });
+        });
+
+        function checkWinner() {
+            for (let pattern of winpatterns) {
+                let pos1 = boxes[pattern[0]].innerHTML;
+                let pos2 = boxes[pattern[1]].innerHTML;
+                let pos3 = boxes[pattern[2]].innerHTML;
+
+                if (pos1 !== "" && pos1 === pos2 && pos2 === pos3) {
+                    winner.innerHTML = `Winner is ${pos1}!`;
+                    win = 1;
+                    
+                    // Highlight the winning boxes
+                    boxes[pattern[0]].classList.add("winning-box");
+                    boxes[pattern[1]].classList.add("winning-box");
+                    boxes[pattern[2]].classList.add("winning-box");
+                    
+                    disableBoxes();
+                    setTimeout(reset, 3000);
+                    return;
+                }
+            }
+
+            if (win === 0 && start > 9) {
+                winner.innerHTML = "It's a Draw!";
+                setTimeout(reset, 3000);
+            }
+        }
+
+        function disableBoxes() {
+            boxes.forEach((box) => {
+                box.disabled = true;
+            });
+        }
+
+        function reset() {
+            turnO = true;
+            winner.innerHTML = "Player O's turn!";
+            win = 0;
+            start = 1;
+            boxes.forEach((box) => {
+                box.innerHTML = "";
+                box.disabled = false;
+                box.style.color = "";
+                box.classList.remove("winning-box");
+            });
+        }
+    </script>
+</body>
+</html>
